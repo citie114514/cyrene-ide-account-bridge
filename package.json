@@ -1,0 +1,15 @@
+{
+  "name": "cyrene-ide-account-bridge",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Cyrene 插件：复用本机已登录的 Qoder / Trae 桌面账号，提供 OpenAI 兼容的本地端点",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/entry.js --bundle --platform=node --format=cjs --target=node22 --outfile=dist/index.cjs --external:electron --legal-comments=none && node fix-exports.mjs dist/index.cjs",
+    "test": "node smoke-test.cjs && node test-queue-wait.mjs && node test-qoder-credentials.mjs && node test-trae-credentials.mjs && node test-catalog-autorefresh.cjs && node test-catalog-concurrency.cjs && node test-endpoint-stability.cjs && node test-nonblocking.cjs && node test-trae-compare.cjs && node test-trae-nonstream.cjs && node test-refresh-routing.cjs"
+  },
+  "devDependencies": {
+    "@playa0v0/cyrene-plugin-sdk": "^0.2.0"
+  }
+}

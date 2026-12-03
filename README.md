@@ -175,22 +175,39 @@ Qoder 的部分接口需要一个机器标识，由 Qoder 自己安装目录下�
 ## 源码
 
 协议层复用自 DeepSeek Harness 插件 `@eghrhegpe/dsh-connect-qoder` 与 `dsh-connect-trae`
-（均为 MIT），经由它们在 Pi coding agent 上的移植版。
+（均为 MIT）。
 
-本插件的完整源码（入口、面板、用量与签到、构建脚本）与 Pi 版共用同一个仓库：
+本仓库就是这个插件的完整源码（入口、面板、用量与签到、构建脚本与测试）：
 
-**https://github.com/citie114514/pi-connect/tree/main/cyrene/ide-account-bridge**
+**https://github.com/citie114514/cyrene-ide-account-bridge**
 
-相对协议层只改了三处：凭据与缓存根路径改为由宿主注入、移除 Pi 专属的 provider 注册、
-用量与签到改为返回结构化数据。逐项归属与改动说明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+协议层是 Pi 版 `pi-connect-qoder` / `pi-connect-trae` 的**独立副本**——两个宿主平台
+各自维护，需要时手动同步。相对协议层只改了三处：凭据与缓存根路径改为由宿主注入、
+移除 Pi 专属的 provider 注册、用量与签到改为返回结构化数据。逐项归属与改动说明见
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+
+### 构建
+
+```bash
+npm install
+npm run build    # 产出 dist/index.cjs
+npm test         # 离线测试，不联网
+```
+
+发布到 Cyrene 插件仓库时，需要把 `dist/index.cjs`、`manifest.json`、`README.md`、
+`THIRD_PARTY_NOTICES.md`、`panel/` 放进 `plugins/ide-account-bridge/` 目录（ZIP 内保留
+这一层目录）。
 
 ## 目录内文件说明
 
 | 文件 | 用途 |
 | --- | --- |
 | `manifest.json` | 插件清单 |
-| `index.cjs` | 入口（esbuild 打包的 CommonJS，自包含） |
+| `dist/index.cjs` | 入口（esbuild 打包的 CommonJS，自包含；构建产物，不入库） |
+| `src/` | 源码：`entry.js` 宿主适配、`qoder/` 与 `trae/` 协议层 |
 | `panel/index.html`、`panel/panel.js` | 配置面板：由 `open()` 以 `BrowserWindow` 加载，展示各区域端点与模型、提供刷新/额度/签到按钮 |
+| `fix-exports.mjs` | 构建后处理：把 esbuild 的 `{ default: plugin }` 摊平，使宿主 `require` 后直接拿到 `register` |
+| `test-*.cjs` / `test-*.mjs` | 离线测试 |
 | `THIRD_PARTY_NOTICES.md` | 上游 MIT 归属与改动说明 |
 
 ## 许可
